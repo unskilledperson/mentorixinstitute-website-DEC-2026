@@ -1,0 +1,47 @@
+/* Three-layer Mentorix Institute Design Tokens
+ * Derived directly from files/mentorix_facebook_profile_1080.png
+ */
+
+:root {
+  /* 1. Primitive Tokens */
+  --primitive-navy-900: #20354e;
+  --primitive-navy-950: #152436;
+  --primitive-navy-700: #334d6b;
+  --primitive-navy-600: #4a5d73;
+  --primitive-sky-500: #69baf7;
+  --primitive-sky-600: #3b9ee8;
+  --primitive-sky-700: #0c66a8;
+  --primitive-ice-300: #b6ddfa;
+  --primitive-ice-100: #ebf5fe;
+  --primitive-ice-50: #f4f8fc;
+  --primitive-white: #ffffff;
+  --primitive-border-light: #dce8f5;
+  --primitive-danger: #dc2626;
+  --primitive-success: #047857;
+
+  /* 2. Semantic Tokens */
+  --color-brand-primary: var(--primitive-navy-900);
+  --color-brand-primary-hover: var(--primitive-navy-950);
+  --color-brand-accent: var(--primitive-sky-500);
+  --color-brand-accent-soft: var(--primitive-ice-300);
+  --color-brand-link: var(--primitive-sky-700);
+
+  --color-surface-page: var(--primitive-white);
+  --color-surface-subtle: var(--primitive-ice-50);
+  --color-surface-tint: var(--primitive-ice-100);
+  --color-surface-dark: var(--primitive-navy-900);
+
+  --color-text-primary: var(--primitive-navy-900);
+  --color-text-muted: var(--primitive-navy-600);
+  --color-text-on-dark: var(--primitive-white);
+  --color-text-on-accent: var(--primitive-navy-900);
+
+  --color-border-subtle: var(--primitive-border-light);
+  --color-focus-ring: var(--primitive-sky-500);
+
+  /* 3. Component Tokens */
+  --radius-card: 1rem;
+  --radius-pill: 9999px;
+  --shadow-card: 0 1px 3px rgba(32, 53, 78, 0.06), 0 8px 24px rgba(32, 53, 78, 0.05);
+  --shadow-card-hover: 0 4px 12px rgba(32, 53, 78, 0.08), 0 16px 36px rgba(105, 186, 247, 0.16);
+}

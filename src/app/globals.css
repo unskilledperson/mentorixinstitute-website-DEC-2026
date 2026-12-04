@@ -1,0 +1,113 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --color-brand-navy: #20354e;
+  --color-brand-navy-deep: #152436;
+  --color-brand-sky: #69baf7;
+  --color-brand-sky-deep: #0c66a8;
+  --color-brand-ice: #b6ddfa;
+  --color-surface-subtle: #f4f8fc;
+  --color-surface-tint: #ebf5fe;
+  --color-border-subtle: #dce8f5;
+  --color-text-muted: #4a5d73;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-surface-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@keyframes mentorix-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes aurora-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-mentorix-marquee {
+  display: flex;
+  width: max-content;
+  animation: mentorix-marquee 38s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-mentorix-marquee,
+.marquee-wrapper:focus-within .animate-mentorix-marquee {
+  animation-play-state: paused;
+}
+
+.animate-aurora-text {
+  background-size: 200% 200%;
+  animation: aurora-shift 7s ease infinite;
+}
+
+.hero-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(32, 53, 78, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(32, 53, 78, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.dark-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(182, 221, 250, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(182, 221, 250, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-mentorix-marquee {
+    animation: none !important;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+  .animate-aurora-text {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
