@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import { SITE_CONFIG } from "@/data/mentorix-content";
-import { EnquiryForm } from "@/components/EnquiryForm";
+import { EnquiryFormFromParams } from "@/components/EnquiryFormFromParams";
 
 export const metadata: Metadata = {
   title: "Contact & Enquire Today",
@@ -10,15 +11,16 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/contact",
   },
+  openGraph: {
+    title: "Contact & Enquire Today | Mentorix Institute",
+    description:
+      "Speak with Mentorix Institute advisors in Dubai or online at +971 50 435 2021 or info@mentorixinstitute.com.",
+    url: "/contact",
+    images: ["/images/og-cover.png"],
+  },
 };
 
-export default async function ContactPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ service?: string; division?: string }>;
-}) {
-  const { service, division } = await searchParams;
-  const preselected = service ?? division ?? "";
+export default function ContactPage() {
 
   return (
     <>
@@ -140,7 +142,13 @@ export default async function ContactPage({
                 Select your service of interest and tell us a little about your
                 goals.
               </p>
-              <EnquiryForm defaultDivision={preselected} />
+              <Suspense
+                fallback={
+                  <div className="h-[460px] animate-pulse rounded-2xl bg-surface-subtle" />
+                }
+              >
+                <EnquiryFormFromParams />
+              </Suspense>
             </div>
           </div>
         </div>

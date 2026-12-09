@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { animate, createTimeline, stagger } from "animejs";
+import Image from "next/image";
 import {
   ArrowDown,
   ArrowRight,
@@ -13,89 +13,110 @@ import {
   VolumeX,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/data/mentorix-content";
+import { prefersReducedMotion } from "@/lib/motion";
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+type NetworkConnection = {
+  saveData?: boolean;
+  effectiveType?: string;
+};
+
+function selectOptimalVideoSrc(): string | null {
+  if (typeof window === "undefined") return null;
+  if (prefersReducedMotion()) return null;
+
+  const nav = navigator as Navigator & { connection?: NetworkConnection };
+  const conn = nav.connection;
+  if (conn?.saveData) return null;
+  if (conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") {
+    return null;
+  }
+  if (window.innerWidth < 768 || conn?.effectiveType === "3g") {
+    return "/videos/mentorix-exam-720.mp4";
+  }
+  return "/videos/mentorix-exam-1080.mp4";
 }
 
 export function HeroInteractive() {
-  const rootRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const divisionsCountRef = useRef<HTMLParagraphElement>(null);
+  const countriesCountRef = useRef<HTMLParagraphElement>(null);
+  const programsCountRef = useRef<HTMLParagraphElement>(null);
 
-  const [videoSrc, setVideoSrc] = useState("/videos/mentorix-exam-1080.mp4");
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [videoSrc, setVideoSrc] = useState<string | null>(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
-  const [counts, setCounts] = useState({ divisions: 6, countries: 20, programs: 19 });
 
-  // Serve Full HD 1080p by default; fall back to 720p only when browser Data Saver is enabled
+  // Defer video fetch until after first paint so the optimized LCP poster loads immediately.
+  // Mobile & 3G receive 720p (2.8MB); desktop 4G receives 1080p; Save-Data/2G/reduced-motion stay on poster until clicked.
   useEffect(() => {
-    const nav = navigator as Navigator & {
-      connection?: { saveData?: boolean };
+    const optimal = selectOptimalVideoSrc();
+    if (!optimal) return;
+
+    let timerId = 0;
+    const rafId = window.requestAnimationFrame(() => {
+      timerId = window.setTimeout(() => {
+        setVideoSrc(optimal);
+      }, 80);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
     };
-    if (nav.connection?.saveData) {
-      setVideoSrc("/videos/mentorix-exam-720.mp4");
-    }
   }, []);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !videoSrc) return;
 
-    if (prefersReducedMotion()) {
-      video.pause();
-      setIsPlaying(false);
-    } else {
-      video.load();
-      video
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
-    }
+    video
+      .play()
+      .then(() => setIsPlaying(true))
+      .catch(() => setIsPlaying(false));
   }, [videoSrc]);
 
-  // Anime.js Hero Choreography + Counters
+  // Zero-re-render counter animation updating DOM text directly
   useEffect(() => {
-    const el = rootRef.current;
-    if (!el || prefersReducedMotion()) return;
+    if (prefersReducedMotion()) return;
 
-    const tl = createTimeline({
-      defaults: { ease: "outCubic" },
-    });
+    const duration = 950;
+    const start = performance.now();
+    let rafId = 0;
 
-    const heroItems = el.querySelectorAll("[data-hero-stagger]");
-    if (heroItems.length) {
-      tl.add(heroItems, {
-        opacity: [0, 1],
-        y: [24, 0],
-        duration: 640,
-        delay: stagger(85),
-      });
-    }
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      // easeOutExpo
+      const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
 
-    const metricState = { divisions: 0, countries: 0, programs: 0 };
-    const counterAnim = animate(metricState, {
-      divisions: 6,
-      countries: 20,
-      programs: 19,
-      duration: 1100,
-      ease: "outExpo",
-      onUpdate: () => {
-        setCounts({
-          divisions: Math.round(metricState.divisions),
-          countries: Math.round(metricState.countries),
-          programs: Math.round(metricState.programs),
-        });
-      },
-    });
+      if (divisionsCountRef.current) {
+        divisionsCountRef.current.textContent = `0${Math.round(6 * eased)}`;
+      }
+      if (countriesCountRef.current) {
+        countriesCountRef.current.textContent = `${Math.round(20 * eased)}+`;
+      }
+      if (programsCountRef.current) {
+        programsCountRef.current.textContent = `${Math.round(19 * eased)}`;
+      }
 
-    return () => {
-      tl.pause();
-      counterAnim.pause();
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
   }, []);
 
   const togglePlay = () => {
+    if (!videoSrc) {
+      const fallback =
+        window.innerWidth < 768
+          ? "/videos/mentorix-exam-720.mp4"
+          : "/videos/mentorix-exam-1080.mp4";
+      setVideoSrc(fallback);
+      return;
+    }
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
@@ -117,27 +138,39 @@ export function HeroInteractive() {
   };
 
   return (
-    <section
-      ref={rootRef}
-      className="relative flex min-h-[calc(100svh-72px)] items-center overflow-hidden bg-[#0F1B2B] text-white"
-    >
-      {/* Full-Screen 1080p Exam Preparation Background Video */}
-      <video
-        ref={videoRef}
-        key={videoSrc}
-        src={videoSrc}
-        poster="/videos/mentorix-exam-poster.jpg"
-        autoPlay
-        muted={isMuted}
-        loop
-        playsInline
-        preload="auto"
-        className="absolute inset-0 h-full w-full transform-gpu object-cover object-[70%_center] contrast-[1.03] md:object-center"
-      >
-        <track kind="captions" />
-      </video>
+    <section className="relative flex min-h-[calc(100svh-72px)] items-center overflow-hidden bg-[#0F1B2B] text-white">
+      {/* Optimized AVIF/WebP LCP Hero Poster Backdrop */}
+      <Image
+        src="/videos/mentorix-exam-poster.jpg"
+        alt=""
+        fill
+        preload
+        fetchPriority="high"
+        sizes="100vw"
+        quality={75}
+        aria-hidden="true"
+        className="object-cover object-[70%_center] contrast-[1.03] md:object-center"
+      />
 
-      {/* Directional Left Scrim so the 1080p video stays sharp & clear across the stage */}
+      {/* Deferred Background Video (720p mobile / 1080p desktop) */}
+      {videoSrc && (
+        <video
+          ref={videoRef}
+          src={videoSrc}
+          autoPlay
+          muted={isMuted}
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          onCanPlay={() => setVideoReady(true)}
+          className={`absolute inset-0 h-full w-full transform-gpu object-cover object-[70%_center] contrast-[1.03] transition-opacity duration-500 md:object-center ${
+            videoReady ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      )}
+
+      {/* Directional Left Scrim so the backdrop stays sharp & legible */}
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-gradient-to-r from-[#0F1B2B]/82 via-[#152436]/45 to-transparent"
@@ -168,37 +201,33 @@ export function HeroInteractive() {
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={isMuted ? "Unmute hero video" : "Mute hero video"}
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#0F1B2B]/65 text-white backdrop-blur-md transition-colors hover:bg-[#20354E]"
-        >
-          {isMuted ? (
-            <VolumeX className="h-4 w-4 text-sky-200" aria-hidden="true" />
-          ) : (
-            <Volume2 className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-          )}
-        </button>
+        {videoSrc && (
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={isMuted ? "Unmute hero video" : "Mute hero video"}
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#0F1B2B]/65 text-white backdrop-blur-md transition-colors hover:bg-[#20354E]"
+          >
+            {isMuted ? (
+              <VolumeX className="h-4 w-4 text-sky-200" aria-hidden="true" />
+            ) : (
+              <Volume2 className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+            )}
+          </button>
+        )}
       </div>
 
       {/* Main Full-Screen Hero Content */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-20 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="max-w-2xl">
-          <div
-            data-hero-stagger
-            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md"
-          >
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-violet-500 text-white">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
             </span>
             {SITE_CONFIG.heroBadge} · {SITE_CONFIG.location}
           </div>
 
-          <h1
-            data-hero-stagger
-            className="font-heading mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]"
-          >
+          <h1 className="font-heading mt-5 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]">
             Your{" "}
             <span className="animate-aurora-text bg-gradient-to-r from-[#69BAF7] via-[#C084FC] to-[#F472B6] bg-clip-text text-transparent">
               Global Education
@@ -206,10 +235,7 @@ export function HeroInteractive() {
             Partner
           </h1>
 
-          <p
-            data-hero-stagger
-            className="mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold tracking-wide text-sky-100 sm:text-base"
-          >
+          <p className="mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold tracking-wide text-sky-100 sm:text-base">
             <span className="text-sky-300">Education</span>
             <span aria-hidden="true" className="text-violet-300">•</span>
             <span className="text-violet-200">Professional Training</span>
@@ -219,17 +245,11 @@ export function HeroInteractive() {
             <span className="text-amber-200">Study Abroad</span>
           </p>
 
-          <p
-            data-hero-stagger
-            className="mt-4 max-w-xl text-base leading-relaxed text-sky-100/95 sm:text-lg"
-          >
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-sky-100/95 sm:text-lg">
             {SITE_CONFIG.heroIntro}
           </p>
 
-          <div
-            data-hero-stagger
-            className="mt-7 flex flex-wrap items-center gap-3.5"
-          >
+          <div className="mt-7 flex flex-wrap items-center gap-3.5">
             <Link
               href="/contact"
               className="group inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#69BAF7] via-[#818CF8] to-[#EC4899] px-7 py-3 text-sm font-bold text-[#0F1B2B] shadow-lg shadow-sky-500/20 transition-all hover:-translate-y-0.5 hover:shadow-xl"
@@ -250,29 +270,35 @@ export function HeroInteractive() {
           </div>
 
           {/* Frosted Glass Animated Metrics Strip */}
-          <div
-            data-hero-stagger
-            className="mt-9 grid grid-cols-3 gap-3 sm:gap-4"
-          >
+          <div className="mt-9 grid grid-cols-3 gap-3 sm:gap-4">
             <div className="rounded-2xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-md sm:p-4">
-              <p className="font-heading text-2xl font-bold text-sky-300 sm:text-3xl">
-                0{counts.divisions}
+              <p
+                ref={divisionsCountRef}
+                className="font-heading tabular-nums text-2xl font-bold text-sky-300 sm:text-3xl"
+              >
+                06
               </p>
               <p className="mt-0.5 text-[11px] font-semibold text-sky-100 sm:text-xs">
                 Specialist Services
               </p>
             </div>
             <div className="rounded-2xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-md sm:p-4">
-              <p className="font-heading text-2xl font-bold text-violet-300 sm:text-3xl">
-                {counts.countries}+
+              <p
+                ref={countriesCountRef}
+                className="font-heading tabular-nums text-2xl font-bold text-violet-300 sm:text-3xl"
+              >
+                20+
               </p>
               <p className="mt-0.5 text-[11px] font-semibold text-sky-100 sm:text-xs">
                 Degree Countries
               </p>
             </div>
             <div className="rounded-2xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-md sm:p-4">
-              <p className="font-heading text-2xl font-bold text-emerald-300 sm:text-3xl">
-                {counts.programs}
+              <p
+                ref={programsCountRef}
+                className="font-heading tabular-nums text-2xl font-bold text-emerald-300 sm:text-3xl"
+              >
+                19
               </p>
               <p className="mt-0.5 text-[11px] font-semibold text-sky-100 sm:text-xs">
                 Flagship Courses

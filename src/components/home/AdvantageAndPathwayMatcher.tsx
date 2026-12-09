@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { animate } from "animejs";
 import { ArrowRight, Check, Compass, MapPin } from "lucide-react";
 import { ADVANTAGE_PILLARS, DIVISIONS } from "@/data/mentorix-content";
 import { getDivisionTheme } from "@/data/division-themes";
 import { StaggerReveal } from "@/components/animations/AnimeMotion";
+import { animateFadeSlide } from "@/lib/motion";
 
 interface PersonaOption {
   id: string;
@@ -84,14 +84,10 @@ const PILLAR_THEMES = [
   },
 ];
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return true;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 export function AdvantageAndPathwayMatcher() {
   const [selectedId, setSelectedId] = useState<string>("abroad");
   const resultRef = useRef<HTMLDivElement>(null);
+  const didMountRef = useRef(false);
 
   const selectedPersona =
     PERSONAS.find((p) => p.id === selectedId) ?? PERSONAS[0];
@@ -100,16 +96,13 @@ export function AdvantageAndPathwayMatcher() {
   );
 
   useEffect(() => {
-    const el = resultRef.current;
-    if (!el || prefersReducedMotion()) return;
-    const anim = animate(el, {
-      opacity: [0, 1],
-      y: [8, 0],
-      duration: 320,
-      ease: "outCubic",
-    });
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    const anim = animateFadeSlide(resultRef.current, { y: 8, duration: 300 });
     return () => {
-      anim.pause();
+      anim?.cancel();
     };
   }, [selectedId]);
 

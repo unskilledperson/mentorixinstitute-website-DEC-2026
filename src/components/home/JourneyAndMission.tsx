@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { animate } from "animejs";
 import { ArrowRight, Compass, Globe2, ShieldCheck, Sparkles } from "lucide-react";
 import { ABOUT_CONTENT } from "@/data/mentorix-content";
+import { animateFadeSlide } from "@/lib/motion";
 
 type PillarKey = "vision" | "mission" | "commitment";
 
@@ -20,26 +20,19 @@ const PRINCIPLE_ACCENTS = [
   "from-amber-400 to-rose-400",
 ];
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return true;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 export function JourneyAndMission() {
   const [activeTab, setActiveTab] = useState<PillarKey>("vision");
   const panelRef = useRef<HTMLDivElement>(null);
+  const didMountRef = useRef(false);
 
   useEffect(() => {
-    const el = panelRef.current;
-    if (!el || prefersReducedMotion()) return;
-    const anim = animate(el, {
-      opacity: [0, 1],
-      y: [10, 0],
-      duration: 340,
-      ease: "outCubic",
-    });
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    const anim = animateFadeSlide(panelRef.current, { y: 10, duration: 320 });
     return () => {
-      anim.pause();
+      anim?.cancel();
     };
   }, [activeTab]);
 

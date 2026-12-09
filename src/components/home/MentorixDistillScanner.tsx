@@ -117,7 +117,9 @@ export function MentorixDistillScanner() {
     let lx = window.innerWidth / 2;
     let beltWidth = belt.clientWidth;
     let beltHeight = belt.clientHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let isMobile = window.innerWidth <= 767;
+    let dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    let hazeGrad: CanvasGradient | null = null;
 
     const measure = () => {
       const firstCard = cardRefs.current[0];
@@ -133,15 +135,19 @@ export function MentorixDistillScanner() {
         gap = parseFloat(computedGap) || 68;
       }
       lx = window.innerWidth / 2;
+      isMobile = window.innerWidth <= 767;
       beltWidth = belt.clientWidth;
       beltHeight = belt.clientHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(beltWidth * dpr));
       canvas.height = Math.max(1, Math.floor(beltHeight * dpr));
+      hazeGrad = ctx.createLinearGradient(lx, 0, lx + 150, 0);
+      hazeGrad.addColorStop(0, "rgba(255, 96, 40, 0.42)");
+      hazeGrad.addColorStop(1, "rgba(255, 96, 40, 0)");
     };
 
     measure();
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", measure, { passive: true });
 
     let off = window.innerWidth / 2 - 0.62 * cw;
     const getAutoSpeed = () =>
@@ -226,8 +232,15 @@ export function MentorixDistillScanner() {
 
     let rafId = 0;
     let prevTime = performance.now();
+    let inView = false;
+    let docVisible = !document.hidden;
 
     const frame = (now: number) => {
+      if (!inView || !docVisible) {
+        rafId = 0;
+        return;
+      }
+
       const dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;
       const t = now / 1000;
@@ -244,8 +257,10 @@ export function MentorixDistillScanner() {
 
       const span = cw + gap;
       const period = span * DIVISIONS.length;
-      const isMobile = window.innerWidth <= 767;
       const radiusCss = isMobile ? "3.4vw" : "1.6vw";
+      const gridStep = isMobile ? 5 : 3;
+      const maxSparks = isMobile ? 70 : 180;
+      const sparksPerCard = isMobile ? 2 : 3;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, beltWidth, beltHeight);
@@ -310,25 +325,22 @@ export function MentorixDistillScanner() {
           const cardTop = 70;
 
           const hazeW = Math.min(150, x + cw - lx);
-          if (hazeW > 0) {
-            const hazeGrad = ctx.createLinearGradient(lx, 0, lx + 150, 0);
-            hazeGrad.addColorStop(0, "rgba(255, 96, 40, 0.42)");
-            hazeGrad.addColorStop(1, "rgba(255, 96, 40, 0)");
+          if (hazeW > 0 && hazeGrad) {
             ctx.fillStyle = hazeGrad;
             ctx.fillRect(lx, cardTop, hazeW, ch);
           }
 
           const R = 0.3 * cw;
-          const startGx = Math.max(0, Math.floor((lx - x) / 3));
+          const startGx = Math.max(0, Math.floor((lx - x) / gridStep));
           const endGx = Math.min(
-            Math.floor(cw / 3),
-            Math.ceil((lx + R - x) / 3)
+            Math.floor(cw / gridStep),
+            Math.ceil((lx + R - x) / gridStep)
           );
-          const rows = Math.floor(ch / 3);
+          const rows = Math.floor(ch / gridStep);
           const twinkleBucket = Math.floor(t * 9) + 97;
 
           for (let gx = startGx; gx <= endGx; gx++) {
-            const sx = x + gx * 3;
+            const sx = x + gx * gridStep;
             const d = sx - lx;
             if (d < 0 || d > R) continue;
             const p = Math.pow(1 - d / R, 1.7);
@@ -348,7 +360,7 @@ export function MentorixDistillScanner() {
                 const h2 = hash32(row, gx, i + 31);
                 const colorIdx =
                   d < 10 ? 4 + Math.floor(h2 * 3) : Math.floor(h2 * h2 * 7);
-                const size = 1.1 + h2 * 1.7;
+                const size = (isMobile ? 1.5 : 1.1) + h2 * 1.7;
                 const jx = reducedMotion
                   ? 0
                   : (hash32(gx, row, i + 7) - 0.5) * 1.6;
@@ -356,14 +368,14 @@ export function MentorixDistillScanner() {
                   ? 0
                   : (hash32(row, gx, i + 13) - 0.5) * 1.6;
                 ctx.fillStyle = PALETTE[Math.min(6, Math.max(0, colorIdx))];
-                ctx.fillRect(sx + jx, cardTop + row * 3 + jy, size, size);
+                ctx.fillRect(sx + jx, cardTop + row * gridStep + jy, size, size);
               }
             }
           }
 
           if (!reducedMotion) {
-            for (let s = 0; s < 3; s++) {
-              if (Math.random() < 0.7 && sparks.length < 180) {
+            for (let s = 0; s < sparksPerCard; s++) {
+              if (Math.random() < 0.7 && sparks.length < maxSparks) {
                 sparks.push({
                   x: lx + Math.random() * 30,
                   y: cardTop - 10 + Math.random() * (ch + 20),
@@ -394,13 +406,48 @@ export function MentorixDistillScanner() {
       }
       ctx.globalAlpha = 1;
 
-      rafId = requestAnimationFrame(frame);
+      if (inView && docVisible) {
+        rafId = requestAnimationFrame(frame);
+      }
     };
 
-    rafId = requestAnimationFrame(frame);
+    const syncPlayback = () => {
+      const active = inView && docVisible;
+      stage.classList.toggle(styles.stagePaused, !active);
+      if (active && !rafId) {
+        prevTime = performance.now();
+        rafId = requestAnimationFrame(frame);
+      } else if (!active && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? false;
+        syncPlayback();
+      },
+      { rootMargin: "200px 0px" }
+    );
+    observer.observe(stage);
+
+    const onVisibilityChange = () => {
+      docVisible = !document.hidden;
+      syncPlayback();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    // Position cards once immediately so static layout is accurate before scroll reaches scanner
+    inView = true;
+    frame(performance.now());
+    inView = false;
+    syncPlayback();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("resize", measure);
       belt.removeEventListener("pointerenter", onPointerEnter);
       belt.removeEventListener("pointerleave", onPointerLeave);

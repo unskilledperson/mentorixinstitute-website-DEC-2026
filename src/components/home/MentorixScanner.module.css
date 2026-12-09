@@ -21,6 +21,7 @@
   font-family: var(--font-body), "Inter", system-ui, sans-serif;
   border-top: 1px solid #dce1e7;
   border-bottom: 1px solid #dce1e7;
+  contain: layout paint;
 }
 
 .heroGrid {
@@ -507,6 +508,13 @@
   font-family: var(--font-mono), ui-monospace, monospace;
 }
 
+.stagePaused .cardSheen,
+.stagePaused .cardOrb,
+.stagePaused .cardOrbitSvg,
+.stagePaused .liveDot {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cardSheen,
   .cardOrb,
@@ -555,6 +563,11 @@
   .explanationItem,
   .cardItem {
     border-radius: 3.4vw;
+  }
+
+  .explanationItem,
+  .glassChip {
+    backdrop-filter: none;
   }
 
   .expBodyGrid {

@@ -90,7 +90,8 @@ export function Navbar() {
             alt="Mentorix Institute"
             width={220}
             height={51}
-            priority
+            preload
+            sizes="(max-width: 640px) 155px, 172px"
             className="h-9 w-auto object-contain sm:h-10"
           />
         </Link>

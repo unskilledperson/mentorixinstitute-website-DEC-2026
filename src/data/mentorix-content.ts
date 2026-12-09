@@ -370,10 +370,40 @@ export const DIVISIONS: Division[] = [
   },
 ];
 
-export const SERVICES = DIVISIONS;
+export type ServiceFilterKey = "all" | "academic" | "global" | "career";
+
+export const SERVICE_FILTERS: {
+  key: ServiceFilterKey;
+  label: string;
+  slugs?: string[];
+}[] = [
+  { key: "all", label: "All Six Services" },
+  {
+    key: "academic",
+    label: "School & University",
+    slugs: [
+      "school-tuition-support",
+      "university-admissions-distance-education",
+    ],
+  },
+  {
+    key: "global",
+    label: "Languages & Attestation",
+    slugs: [
+      "language-training-study-abroad",
+      "attestation-equivalency-services",
+    ],
+  },
+  {
+    key: "career",
+    label: "Corporate & Logistics",
+    slugs: [
+      "professional-corporate-courses",
+      "logistics-supply-chain-training",
+    ],
+  },
+];
 
 export function getDivisionBySlug(slug: string): Division | undefined {
   return DIVISIONS.find((d) => d.slug === slug);
 }
-
-export const getServiceBySlug = getDivisionBySlug;

@@ -14,6 +14,13 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/about",
   },
+  openGraph: {
+    title: "About Us — Vision, Mission & Commitment | Mentorix Institute",
+    description:
+      "Learn about Mentorix Institute in Dubai: our simple belief that every learner deserves a guide, our vision, mission, principles, and six specialist services.",
+    url: "/about",
+    images: ["/images/og-cover.png"],
+  },
 };
 
 export default function AboutPage() {

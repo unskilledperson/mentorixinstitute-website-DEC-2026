@@ -2,73 +2,43 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { animate, stagger } from "animejs";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { DIVISIONS, SITE_CONFIG } from "@/data/mentorix-content";
+import {
+  DIVISIONS,
+  SERVICE_FILTERS,
+  SITE_CONFIG,
+  type ServiceFilterKey,
+} from "@/data/mentorix-content";
 import { getDivisionTheme } from "@/data/division-themes";
 import { DivisionIcon } from "@/components/ui/DivisionIcon";
-
-type FilterKey = "all" | "academic" | "global" | "career";
-
-const FILTERS: { key: FilterKey; label: string; slugs?: string[] }[] = [
-  { key: "all", label: "All Six Services" },
-  {
-    key: "academic",
-    label: "School & University",
-    slugs: [
-      "school-tuition-support",
-      "university-admissions-distance-education",
-    ],
-  },
-  {
-    key: "global",
-    label: "Languages & Attestation",
-    slugs: [
-      "language-training-study-abroad",
-      "attestation-equivalency-services",
-    ],
-  },
-  {
-    key: "career",
-    label: "Corporate & Logistics",
-    slugs: [
-      "professional-corporate-courses",
-      "logistics-supply-chain-training",
-    ],
-  },
-];
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+import { animateStaggerElements } from "@/lib/motion";
 
 export function DivisionsIndexAnimated() {
-  const [filter, setFilter] = useState<FilterKey>("all");
+  const [filter, setFilter] = useState<ServiceFilterKey>("all");
   const listRef = useRef<HTMLDivElement>(null);
+  const didMountRef = useRef(false);
 
-  const activeFilterObj = FILTERS.find((f) => f.key === filter);
+  const activeFilterObj = SERVICE_FILTERS.find((f) => f.key === filter);
   const visibleDivisions =
     filter === "all" || !activeFilterObj?.slugs
       ? DIVISIONS
       : DIVISIONS.filter((d) => activeFilterObj.slugs!.includes(d.slug));
 
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
     const el = listRef.current;
-    if (!el || prefersReducedMotion()) return;
-    const cards = el.querySelectorAll("[data-div-index-card]");
-    if (!cards.length) return;
-
-    const anim = animate(cards, {
-      opacity: [0, 1],
-      y: [20, 0],
-      duration: 480,
-      delay: stagger(80),
-      ease: "outCubic",
+    if (!el) return;
+    const cards = el.querySelectorAll<HTMLElement>("[data-div-index-card]");
+    const anims = animateStaggerElements(cards, {
+      y: 18,
+      duration: 440,
+      staggerMs: 65,
     });
-
     return () => {
-      anim.pause();
+      anims.forEach((a) => a.cancel());
     };
   }, [filter]);
 
@@ -100,7 +70,7 @@ export function DivisionsIndexAnimated() {
               aria-label="Filter Services"
               className="flex flex-wrap gap-2"
             >
-              {FILTERS.map((item) => {
+              {SERVICE_FILTERS.map((item) => {
                 const active = filter === item.key;
                 return (
                   <button

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { animate, createTimeline, stagger, svg } from "animejs";
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,11 +14,12 @@ import type { Division } from "@/data/mentorix-content";
 import { SITE_CONFIG } from "@/data/mentorix-content";
 import { getDivisionTheme } from "@/data/division-themes";
 import { DivisionIcon } from "@/components/ui/DivisionIcon";
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+import {
+  animateFadeSlide,
+  animateStaggerElements,
+  animateSvgPaths,
+  prefersReducedMotion,
+} from "@/lib/motion";
 
 export function DivisionDetailAnimated({
   division,
@@ -30,6 +30,7 @@ export function DivisionDetailAnimated({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const didMountPreviewRef = useRef(false);
   const [selectedProgramIdx, setSelectedProgramIdx] = useState(0);
 
   const theme = getDivisionTheme(division.number);
@@ -39,62 +40,36 @@ export function DivisionDetailAnimated({
     const el = rootRef.current;
     if (!el || prefersReducedMotion()) return;
 
-    const tl = createTimeline({
-      defaults: { ease: "outCubic" },
+    const archPaths = el.querySelectorAll<SVGGeometryElement>("[data-div-arch]");
+    const archAnims = animateSvgPaths(archPaths, {
+      duration: 1200,
+      staggerMs: 160,
+      startDelay: 100,
     });
 
-    const heroItems = el.querySelectorAll("[data-div-hero]");
-    if (heroItems.length) {
-      tl.add(heroItems, {
-        opacity: [0, 1],
-        y: [20, 0],
-        duration: 560,
-        delay: stagger(75),
-      });
-    }
-
-    const archPaths = el.querySelectorAll("[data-div-arch]");
-    if (archPaths.length) {
-      tl.add(
-        svg.createDrawable(archPaths),
-        {
-          draw: ["0 0", "0 1"],
-          duration: 1200,
-          delay: stagger(160),
-          ease: "inOutQuart",
-        },
-        100
-      );
-    }
-
-    const progCards = el.querySelectorAll("[data-prog-card]");
-    if (progCards.length) {
-      animate(progCards, {
-        opacity: [0, 1],
-        y: [18, 0],
-        scale: [0.98, 1],
-        duration: 520,
-        delay: stagger(90, { start: 220 }),
-        ease: "outCubic",
-      });
-    }
+    const progCards = el.querySelectorAll<HTMLElement>("[data-prog-card]");
+    const cardAnims = animateStaggerElements(progCards, {
+      y: 16,
+      scale: 0.98,
+      duration: 480,
+      staggerMs: 80,
+      startDelay: 120,
+    });
 
     return () => {
-      tl.pause();
+      archAnims.forEach((a) => a.cancel());
+      cardAnims.forEach((a) => a.cancel());
     };
   }, [division.slug]);
 
   useEffect(() => {
-    const panel = previewRef.current;
-    if (!panel || prefersReducedMotion()) return;
-    const anim = animate(panel, {
-      opacity: [0, 1],
-      y: [8, 0],
-      duration: 300,
-      ease: "outCubic",
-    });
+    if (!didMountPreviewRef.current) {
+      didMountPreviewRef.current = true;
+      return;
+    }
+    const anim = animateFadeSlide(previewRef.current, { y: 8, duration: 280 });
     return () => {
-      anim.pause();
+      anim?.cancel();
     };
   }, [selectedProgramIdx]);
 

@@ -17,6 +17,7 @@ export function Footer() {
                 alt="Mentorix Institute Emblem"
                 width={44}
                 height={44}
+                sizes="44px"
                 className="h-11 w-11 shrink-0 object-contain"
               />
               <div>

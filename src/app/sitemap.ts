@@ -3,7 +3,7 @@ import { DIVISIONS, SITE_CONFIG } from "@/data/mentorix-content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_CONFIG.siteUrl.replace(/\/$/, "");
-  const lastModified = new Date();
+  const lastModified = new Date("2026-12-09");
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {

@@ -2,75 +2,57 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { animate, stagger } from "animejs";
 import { ArrowRight, CheckCircle2, ChevronDown } from "lucide-react";
-import { DIVISIONS } from "@/data/mentorix-content";
+import {
+  DIVISIONS,
+  SERVICE_FILTERS,
+  type ServiceFilterKey,
+} from "@/data/mentorix-content";
 import { getDivisionTheme } from "@/data/division-themes";
 import { DivisionIcon } from "@/components/ui/DivisionIcon";
-
-type FilterKey = "all" | "academic" | "global" | "career";
-
-const FILTERS: { key: FilterKey; label: string; slugs?: string[] }[] = [
-  { key: "all", label: "All Six Services" },
-  {
-    key: "academic",
-    label: "School & University",
-    slugs: [
-      "school-tuition-support",
-      "university-admissions-distance-education",
-    ],
-  },
-  {
-    key: "global",
-    label: "Languages & Attestation",
-    slugs: [
-      "language-training-study-abroad",
-      "attestation-equivalency-services",
-    ],
-  },
-  {
-    key: "career",
-    label: "Corporate & Logistics",
-    slugs: [
-      "professional-corporate-courses",
-      "logistics-supply-chain-training",
-    ],
-  },
-];
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return true;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+import { animateStaggerElements, prefersReducedMotion } from "@/lib/motion";
 
 export function DivisionsShowcase() {
-  const [filter, setFilter] = useState<FilterKey>("all");
+  const [filter, setFilter] = useState<ServiceFilterKey>("all");
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const didMountRef = useRef(false);
+  const canTiltRef = useRef(false);
+  const tiltRafRef = useRef(0);
 
-  const activeFilterObj = FILTERS.find((f) => f.key === filter);
+  const activeFilterObj = SERVICE_FILTERS.find((f) => f.key === filter);
   const visibleDivisions =
     filter === "all" || !activeFilterObj?.slugs
       ? DIVISIONS
       : DIVISIONS.filter((d) => activeFilterObj.slugs!.includes(d.slug));
 
   useEffect(() => {
-    const grid = gridRef.current;
-    if (!grid || prefersReducedMotion()) return;
-    const cards = grid.querySelectorAll("[data-division-card]");
-    if (!cards.length) return;
-
-    const anim = animate(cards, {
-      opacity: [0, 1],
-      y: [22, 0],
-      scale: [0.96, 1],
-      duration: 480,
-      delay: stagger(65),
-      ease: "outCubic",
-    });
+    canTiltRef.current =
+      typeof window !== "undefined" &&
+      !prefersReducedMotion() &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     return () => {
-      anim.pause();
+      if (tiltRafRef.current) window.cancelAnimationFrame(tiltRafRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    const grid = gridRef.current;
+    if (!grid) return;
+    const cards = grid.querySelectorAll<HTMLElement>("[data-division-card]");
+    const anims = animateStaggerElements(cards, {
+      y: 20,
+      scale: 0.96,
+      duration: 440,
+      staggerMs: 55,
+    });
+    return () => {
+      anims.forEach((a) => a.cancel());
     };
   }, [filter]);
 
@@ -102,7 +84,7 @@ export function DivisionsShowcase() {
             aria-label="Filter Mentorix Services"
             className="flex flex-wrap gap-2"
           >
-            {FILTERS.map((item) => {
+            {SERVICE_FILTERS.map((item) => {
               const active = filter === item.key;
               return (
                 <button
@@ -136,19 +118,30 @@ export function DivisionsShowcase() {
                 key={division.slug}
                 data-division-card
                 onMouseMove={(e) => {
+                  if (!canTiltRef.current) return;
                   const el = e.currentTarget;
-                  const rect = el.getBoundingClientRect();
-                  const px = (e.clientX - rect.left) / rect.width;
-                  const py = (e.clientY - rect.top) / rect.height;
-                  el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-                  el.style.setProperty("--my", `${e.clientY - rect.top}px`);
-                  if (!prefersReducedMotion()) {
+                  const clientX = e.clientX;
+                  const clientY = e.clientY;
+                  if (tiltRafRef.current) {
+                    window.cancelAnimationFrame(tiltRafRef.current);
+                  }
+                  tiltRafRef.current = window.requestAnimationFrame(() => {
+                    const rect = el.getBoundingClientRect();
+                    const px = (clientX - rect.left) / rect.width;
+                    const py = (clientY - rect.top) / rect.height;
+                    el.style.setProperty("--mx", `${clientX - rect.left}px`);
+                    el.style.setProperty("--my", `${clientY - rect.top}px`);
                     const rx = (0.5 - py) * 5.5;
                     const ry = (px - 0.5) * 6.5;
                     el.style.transform = `perspective(950px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
-                  }
+                  });
                 }}
                 onMouseLeave={(e) => {
+                  if (!canTiltRef.current) return;
+                  if (tiltRafRef.current) {
+                    window.cancelAnimationFrame(tiltRafRef.current);
+                    tiltRafRef.current = 0;
+                  }
                   e.currentTarget.style.transform =
                     "perspective(950px) rotateX(0deg) rotateY(0deg) translateY(0px)";
                 }}
