@@ -37,7 +37,7 @@ export function EnquiryForm({
       next.phone = "Please enter a valid phone or WhatsApp number.";
     }
     if (!division) {
-      next.division = "Please select a division or service of interest.";
+      next.division = "Please select a service of interest.";
     }
     return next;
   };
@@ -58,7 +58,7 @@ export function EnquiryForm({
         `Name: ${name.trim()}`,
         `Email: ${email.trim()}`,
         `Phone / WhatsApp: ${phone.trim()}`,
-        `Division of Interest: ${divisionLabel}`,
+        `Service of Interest: ${divisionLabel}`,
         `Preferred Mode: ${deliveryMode}`,
         "",
         "Goals / Message:",
@@ -248,7 +248,7 @@ export function EnquiryForm({
           htmlFor="enquiry-division"
           className="block text-sm font-semibold text-brand-navy"
         >
-          Division of Interest <span className="text-red-600">*</span>
+          Service of Interest <span className="text-red-600">*</span>
         </label>
         <select
           id="enquiry-division"
@@ -262,7 +262,7 @@ export function EnquiryForm({
           aria-describedby={errors.division ? "enquiry-division-error" : undefined}
           className="mt-1.5 w-full rounded-xl border border-border-subtle bg-white px-4 py-2.5 text-sm text-brand-navy focus:border-brand-sky focus:outline-none"
         >
-          <option value="">Select a division...</option>
+          <option value="">Select a service...</option>
           {DIVISIONS.map((d) => (
             <option key={d.slug} value={d.slug}>
               {d.number}. {d.title}

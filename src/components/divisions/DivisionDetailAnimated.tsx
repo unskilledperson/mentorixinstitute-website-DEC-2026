@@ -144,8 +144,8 @@ export function DivisionDetailAnimated({
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link href="/divisions" className="hover:text-brand-navy">
-                  Divisions
+                <Link href="/services" className="hover:text-brand-navy">
+                  Services
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
@@ -162,7 +162,7 @@ export function DivisionDetailAnimated({
                 className={`inline-flex items-center gap-2.5 rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-wider ${theme.pillClass}`}
               >
                 <DivisionIcon number={division.number} className="h-4 w-4" />
-                Division {division.number} · {division.audience}
+                Service {division.number} · {division.audience}
               </div>
 
               <h1
@@ -209,7 +209,7 @@ export function DivisionDetailAnimated({
                   Personalised Roadmap
                 </div>
                 <h2 className="font-heading mt-2 text-xl font-bold">
-                  Speak With a Division {division.number} Advisor
+                  Speak With a Service {division.number} Advisor
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-brand-ice/90">
                   Available in-centre in Dubai and live online across the UAE,
@@ -223,10 +223,10 @@ export function DivisionDetailAnimated({
 
                 <div className="mt-6 space-y-3">
                   <Link
-                    href={`/contact?division=${division.slug}`}
+                    href={`/contact?service=${division.slug}`}
                     className={`inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-sm transition-transform hover:scale-[1.02] ${theme.gradientBg}`}
                   >
-                    Enquire About Division {division.number}
+                    Enquire About Service {division.number}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                   <a
@@ -251,7 +251,7 @@ export function DivisionDetailAnimated({
               <p
                 className={`text-xs font-bold uppercase tracking-wider ${theme.accentText}`}
               >
-                Division {division.number} Offerings
+                Service {division.number} Offerings
               </p>
               <h2 className="font-heading mt-2 text-2xl font-bold text-brand-navy sm:text-3xl">
                 {division.flagshipTitle}
@@ -330,7 +330,7 @@ export function DivisionDetailAnimated({
                 </p>
               </div>
               <Link
-                href={`/contact?division=${division.slug}`}
+                href={`/contact?service=${division.slug}`}
                 className={`inline-flex min-h-[46px] shrink-0 items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold shadow-sm transition-transform hover:scale-105 ${theme.gradientBg}`}
               >
                 Enquire for This Programme
@@ -339,18 +339,18 @@ export function DivisionDetailAnimated({
             </div>
           )}
 
-          {/* Other Divisions */}
+          {/* Other Services */}
           <div className="mt-16 border-t border-border-subtle pt-12">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 className="font-heading text-xl font-bold text-brand-navy">
-                Explore Other Mentorix Divisions
+                Explore Other Mentorix Services
               </h2>
               <Link
-                href="/divisions"
+                href="/services"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-sky-deep hover:underline"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                All Six Divisions
+                All Six Services
               </Link>
             </div>
 
@@ -360,14 +360,14 @@ export function DivisionDetailAnimated({
                 return (
                   <Link
                     key={other.slug}
-                    href={`/divisions/${other.slug}`}
+                    href={`/services/${other.slug}`}
                     className={`group rounded-2xl border border-border-subtle p-4 transition-all hover:-translate-y-1 hover:shadow-md ${otherTheme.cardTint} ${otherTheme.borderHover}`}
                   >
                     <div className="flex items-center justify-between">
                       <span
                         className={`font-heading text-xs font-bold ${otherTheme.accentText}`}
                       >
-                        DIVISION {other.number}
+                        SERVICE {other.number}
                       </span>
                       <ArrowRight
                         className={`h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 ${otherTheme.accentText}`}

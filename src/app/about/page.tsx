@@ -10,7 +10,7 @@ import {
 export const metadata: Metadata = {
   title: "About Us — Vision, Mission & Commitment",
   description:
-    "Learn about Mentorix Institute in Dubai: our simple belief that every learner deserves a guide, our vision, mission, principles, and six specialist divisions.",
+    "Learn about Mentorix Institute in Dubai: our simple belief that every learner deserves a guide, our vision, mission, principles, and six specialist services.",
   alternates: {
     canonical: "/about",
   },
@@ -186,10 +186,10 @@ export default function AboutPage() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/divisions"
+                href="/services"
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/25 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
               >
-                Explore Six Divisions
+                Explore Services
               </Link>
             </div>
           </div>

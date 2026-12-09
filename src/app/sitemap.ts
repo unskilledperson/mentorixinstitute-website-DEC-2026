@@ -13,7 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${baseUrl}/divisions`,
+      url: `${baseUrl}/services`,
       lastModified,
       changeFrequency: "weekly",
       priority: 0.9,
@@ -32,12 +32,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const divisionRoutes: MetadataRoute.Sitemap = DIVISIONS.map((division) => ({
-    url: `${baseUrl}/divisions/${division.slug}`,
+  const serviceRoutes: MetadataRoute.Sitemap = DIVISIONS.map((service) => ({
+    url: `${baseUrl}/services/${service.slug}`,
     lastModified,
     changeFrequency: "monthly",
     priority: 0.85,
   }));
 
-  return [...staticRoutes, ...divisionRoutes];
+  return [...staticRoutes, ...serviceRoutes];
 }

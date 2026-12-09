@@ -15,16 +15,17 @@ export const metadata: Metadata = {
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ division?: string }>;
+  searchParams: Promise<{ service?: string; division?: string }>;
 }) {
-  const { division } = await searchParams;
+  const { service, division } = await searchParams;
+  const preselected = service ?? division ?? "";
 
   return (
     <>
       <section className="border-b border-border-subtle bg-surface-subtle py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-sky-deep">
-            Contact & Enquiry · {SITE_CONFIG.location}
+            Contact &amp; Enquiry · {SITE_CONFIG.location}
           </p>
           <h1 className="font-heading mt-2 max-w-3xl text-3xl font-bold tracking-tight text-brand-navy sm:text-5xl">
             Begin Your Journey with Mentorix Institute
@@ -136,10 +137,10 @@ export default async function ContactPage({
                 {SITE_CONFIG.ctaPrimary}
               </h2>
               <p className="mt-1.5 mb-6 text-sm text-text-muted">
-                Select your division of interest and tell us a little about your
+                Select your service of interest and tell us a little about your
                 goals.
               </p>
-              <EnquiryForm defaultDivision={division ?? ""} />
+              <EnquiryForm defaultDivision={preselected} />
             </div>
           </div>
         </div>

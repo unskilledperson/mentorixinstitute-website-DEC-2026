@@ -242,10 +242,10 @@ export function HeroInteractive() {
             </Link>
 
             <Link
-              href="/divisions"
+              href="/services"
               className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:bg-white/20"
             >
-              Explore Six Divisions
+              Explore Services
             </Link>
           </div>
 
@@ -259,7 +259,7 @@ export function HeroInteractive() {
                 0{counts.divisions}
               </p>
               <p className="mt-0.5 text-[11px] font-semibold text-sky-100 sm:text-xs">
-                Specialist Divisions
+                Specialist Services
               </p>
             </div>
             <div className="rounded-2xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-md sm:p-4">
@@ -284,10 +284,10 @@ export function HeroInteractive() {
         {/* Scroll Down Hint */}
         <div className="mt-10 flex justify-center lg:mt-14">
           <a
-            href="#divisions"
+            href="#services"
             className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-sky-100 backdrop-blur-md transition-colors hover:bg-white/20 hover:text-white"
           >
-            Scroll to explore divisions
+            Scroll to explore services
             <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden="true" />
           </a>
         </div>

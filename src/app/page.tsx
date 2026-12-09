@@ -1,6 +1,7 @@
 import { ABOUT_CONTENT, SITE_CONFIG } from "@/data/mentorix-content";
 import { HeroInteractive } from "@/components/home/HeroInteractive";
 import { AccreditationMarquee } from "@/components/home/AccreditationMarquee";
+import { MentorixDistillScanner } from "@/components/home/MentorixDistillScanner";
 import { DivisionsShowcase } from "@/components/home/DivisionsShowcase";
 import { JourneyAndMission } from "@/components/home/JourneyAndMission";
 import { AdvantageAndPathwayMatcher } from "@/components/home/AdvantageAndPathwayMatcher";
@@ -12,6 +13,7 @@ export default function HomePage() {
     <>
       <HeroInteractive />
       <AccreditationMarquee />
+      <MentorixDistillScanner />
       <DivisionsShowcase />
       <JourneyAndMission />
       <AdvantageAndPathwayMatcher />

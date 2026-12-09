@@ -7,7 +7,7 @@ description: Official brand guidelines, visual tokens, voice, and content source
 
 ## Brand Identity
 - **Official Brand Name:** Mentorix Institute
-- **Domain / Brochure Reference:** `www.mentorixacademy.com`
+- **Website Domain:** `www.mentorixinstitute.com`
 - **Tagline:** Where Potential Meets Purpose
 - **Primary Positioning:** Your Global Education Partner — Education | Professional Training | Academic Consulting | Study Abroad
 - **Location:** Dubai, UAE (serving UAE, GCC, and international learners)
@@ -38,7 +38,7 @@ description: Official brand guidelines, visual tokens, voice, and content source
 - **Principles:** Honest advice, High standards, Responsibility for results.
 - **Voice:** Trustworthy, clear, practical, globally informed, and personally supportive—never hype-driven or generic.
 
-## Six Divisions of Excellence
+## Six Core Services
 1. **01 — University Admissions & Distance Education**
 2. **02 — Attestation & Equivalency Services**
 3. **03 — Language Training & Study Abroad**

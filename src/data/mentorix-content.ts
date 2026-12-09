@@ -32,15 +32,16 @@ export interface Principle {
 
 export const SITE_CONFIG = {
   brandName: "Mentorix Institute",
-  brochureDomain: "www.mentorixacademy.com",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://www.mentorixacademy.com",
+  brochureDomain: "www.mentorixinstitute.com",
+  siteUrl:
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.mentorixinstitute.com",
   tagline: "Where Potential Meets Purpose",
-  heroBadge: "Six Divisions of Excellence",
+  heroBadge: "Six Core Services of Excellence",
   heroHeadline: "Your Global Education Partner",
   heroSubheading:
     "Education | Professional Training | Academic Consulting | Study Abroad",
   heroIntro:
-    "Mentorix Institute is a Dubai-based institution serving students, working professionals and organisations with international ambitions. Six specialist divisions guide learners from school-level academics to global careers, all within one trusted institution.",
+    "Mentorix Institute is a Dubai-based institution serving students, working professionals and organisations with international ambitions. Six specialist services guide learners from school-level academics to global careers, all within one trusted institution.",
   established: "2026",
   location: "Dubai, UAE",
   regionReach: "UAE, GCC & International",
@@ -54,7 +55,7 @@ export const SITE_CONFIG = {
 export const ABOUT_CONTENT = {
   subheading: "About Us",
   headline: "One Institution for Every Stage of Learning",
-  lead: "Mentorix Institute is an education institute built for students, working professionals and organisations with global goals. Our six divisions cover the full path from school-level academics to international careers: university admissions, credential attestation, language training, professional development, logistics training and school tuition.",
+  lead: "Mentorix Institute is an education institute built for students, working professionals and organisations with global goals. Our six core services cover the full path from school-level academics to international careers: university admissions, credential attestation, language training, professional development, logistics training and school tuition.",
   reach:
     "Based in Dubai, a leading education and business hub, we work with learners from across the UAE, the wider GCC and beyond. Our team is multilingual, our facilities are modern, and our programmes are delivered both in-centre and online, so support remains accessible regardless of location or schedule.",
   whoWeAreHeadline: "Founded on a Simple Belief",
@@ -90,7 +91,7 @@ export const ABOUT_CONTENT = {
   closingHeadline: "A Partner for Every Stage of Your Education",
   closingParagraphs: [
     "Education is more than a service; it changes lives. Behind every application, certificate and course is a real goal: a student hoping to reach a good university, a professional seeking to progress, or a family investing in a better future. That purpose guides everything we do.",
-    "Across our six divisions, our aim is the same: to remove obstacles, show a clear path and stay with each learner from their first question to their final result.",
+    "Across our six core services, our aim is the same: to remove obstacles, show a clear path and stay with each learner from their first question to their final result.",
     "As education and work continue to change, we will continue to grow our expertise, build stronger partnerships and uphold our standards of honesty, quality and care. Wherever you are in your journey and wherever you wish to go, we would be glad to help you get there.",
   ],
   closingHighlight:
@@ -336,7 +337,7 @@ export const DIVISIONS: Division[] = [
     focus: "Subject mastery, exam readiness and academic confidence",
     headline: "Confident Learners, Stronger Results",
     summary:
-      "Our School Tuition Support division offers personal tutoring for students in Grades 7 to 12 across the British, American, CBSE, ICSE and IB curricula. Subject specialists help each student improve not only their grades but also their confidence, building critical thinking, exam technique, time management and study habits. Tuition is available one-to-one, in small groups or as intensive exam preparation, in-centre and online, and connects directly with our University Admissions division for students aiming for higher education.",
+      "Our School Tuition Support service offers personal tutoring for students in Grades 7 to 12 across the British, American, CBSE, ICSE and IB curricula. Subject specialists help each student improve not only their grades but also their confidence, building critical thinking, exam technique, time management and study habits. Tuition is available one-to-one, in small groups or as intensive exam preparation, in-centre and online, and connects directly with our University Admissions team for students aiming for higher education.",
     audience: "Grades 7–12 Students Across Dubai & GCC",
     highlights: ["British (IGCSE / A-Level)", "IB Diploma", "American", "CBSE", "ICSE"],
     flagshipTitle: "Flagship Courses",
@@ -369,6 +370,10 @@ export const DIVISIONS: Division[] = [
   },
 ];
 
+export const SERVICES = DIVISIONS;
+
 export function getDivisionBySlug(slug: string): Division | undefined {
   return DIVISIONS.find((d) => d.slug === slug);
 }
+
+export const getServiceBySlug = getDivisionBySlug;

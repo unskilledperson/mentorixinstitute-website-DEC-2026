@@ -11,7 +11,7 @@ import { DivisionIcon } from "@/components/ui/DivisionIcon";
 type FilterKey = "all" | "academic" | "global" | "career";
 
 const FILTERS: { key: FilterKey; label: string; slugs?: string[] }[] = [
-  { key: "all", label: "All Six Divisions" },
+  { key: "all", label: "All Six Services" },
   {
     key: "academic",
     label: "School & University",
@@ -79,7 +79,7 @@ export function DivisionsIndexAnimated() {
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
               <span className="inline-flex rounded-full bg-gradient-to-r from-sky-100 via-violet-100 to-rose-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-navy">
-                Our Six Divisions of Excellence
+                Our Six Core Services
               </span>
               <h1 className="font-heading mt-3 max-w-3xl text-3xl font-bold tracking-tight text-brand-navy sm:text-5xl">
                 A Complete Pathway,{" "}
@@ -90,14 +90,14 @@ export function DivisionsIndexAnimated() {
               <p className="mt-4 max-w-3xl text-base leading-relaxed text-text-muted sm:text-lg">
                 From school tuition to international university admission,
                 credential attestation, language training, professional
-                certification and corporate development, each division has its
+                certification and corporate development, each service has its
                 own dedicated specialists and roadmap.
               </p>
             </div>
 
             <div
               role="tablist"
-              aria-label="Filter Divisions"
+              aria-label="Filter Services"
               className="flex flex-wrap gap-2"
             >
               {FILTERS.map((item) => {
@@ -155,7 +155,7 @@ export function DivisionsIndexAnimated() {
                       <span
                         className={`rounded-full border px-3 py-1 text-xs font-bold tracking-wider ${theme.pillClass}`}
                       >
-                        DIVISION {division.number}
+                        SERVICE {division.number}
                       </span>
                       <span className={`text-xs font-bold ${theme.accentText}`}>
                         {division.audience}
@@ -185,14 +185,14 @@ export function DivisionsIndexAnimated() {
 
                     <div className="mt-7 flex flex-wrap gap-3">
                       <Link
-                        href={`/divisions/${division.slug}`}
+                        href={`/services/${division.slug}`}
                         className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold shadow-sm transition-transform hover:scale-105 ${theme.gradientBg}`}
                       >
-                        Open Division Page
+                        Open Service Page
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                       <Link
-                        href={`/contact?division=${division.slug}`}
+                        href={`/contact?service=${division.slug}`}
                         className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-brand-navy/20 bg-white px-6 py-2.5 text-sm font-semibold text-brand-navy transition-colors hover:bg-surface-subtle"
                       >
                         {SITE_CONFIG.ctaPrimary}

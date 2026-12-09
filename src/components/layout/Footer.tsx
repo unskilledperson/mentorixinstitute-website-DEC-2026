@@ -63,10 +63,10 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Six Divisions Links */}
+          {/* Six Services Links */}
           <div className="lg:col-span-5">
             <h2 className="font-heading text-sm font-semibold uppercase tracking-wider text-brand-sky">
-              Six Divisions of Excellence
+              Six Core Services
             </h2>
             <ul className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
               {DIVISIONS.map((division) => {
@@ -74,7 +74,7 @@ export function Footer() {
                 return (
                   <li key={division.slug}>
                     <Link
-                      href={`/divisions/${division.slug}`}
+                      href={`/services/${division.slug}`}
                       className="inline-flex items-center gap-2.5 text-sm text-brand-ice/90 transition-colors hover:text-white"
                     >
                       <span
@@ -105,10 +105,10 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/divisions"
+                  href="/services"
                   className="transition-colors hover:text-white"
                 >
-                  All Divisions
+                  All Services
                 </Link>
               </li>
               <li>

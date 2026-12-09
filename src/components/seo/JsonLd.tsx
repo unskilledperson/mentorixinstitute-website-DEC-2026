@@ -22,13 +22,13 @@ export function OrganizationJsonLd() {
     areaServed: ["AE", "SA", "QA", "KW", "OM", "BH"],
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "Six Divisions of Excellence",
-      itemListElement: DIVISIONS.map((div, index) => ({
+      name: "Six Core Services",
+      itemListElement: DIVISIONS.map((service, index) => ({
         "@type": "OfferCatalog",
         position: index + 1,
-        name: div.title,
-        description: div.focus,
-        url: `${baseUrl}/divisions/${div.slug}`,
+        name: service.title,
+        description: service.focus,
+        url: `${baseUrl}/services/${service.slug}`,
       })),
     },
   };
@@ -59,7 +59,7 @@ export function DivisionJsonLd({
         "@type": "Service",
         name,
         description,
-        url: `${baseUrl}/divisions/${slug}`,
+        url: `${baseUrl}/services/${slug}`,
         provider: {
           "@type": "EducationalOrganization",
           name: SITE_CONFIG.brandName,
@@ -79,14 +79,14 @@ export function DivisionJsonLd({
           {
             "@type": "ListItem",
             position: 2,
-            name: "Divisions",
-            item: `${baseUrl}/divisions`,
+            name: "Services",
+            item: `${baseUrl}/services`,
           },
           {
             "@type": "ListItem",
             position: 3,
             name,
-            item: `${baseUrl}/divisions/${slug}`,
+            item: `${baseUrl}/services/${slug}`,
           },
         ],
       },

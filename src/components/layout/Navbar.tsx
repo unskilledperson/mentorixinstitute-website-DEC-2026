@@ -40,9 +40,8 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b border-border-subtle bg-white/95 backdrop-blur-md transition-shadow duration-200 ${
-        scrolled ? "shadow-[0_6px_24px_rgba(32,53,78,0.08)]" : ""
-      }`}
+      className={`sticky top-0 z-50 border-b border-border-subtle bg-white/95 backdrop-blur-md transition-shadow duration-200 ${scrolled ? "shadow-[0_6px_24px_rgba(32,53,78,0.08)]" : ""
+        }`}
     >
       <a
         href="#main-content"
@@ -100,11 +99,10 @@ export function Navbar() {
         <div className="hidden items-center gap-1 lg:flex">
           <Link
             href="/"
-            className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-              pathname === "/"
-                ? "bg-surface-tint text-brand-navy"
-                : "text-brand-navy/80 hover:bg-surface-subtle hover:text-brand-navy"
-            }`}
+            className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${pathname === "/"
+              ? "bg-surface-tint text-brand-navy"
+              : "text-brand-navy/80 hover:bg-surface-subtle hover:text-brand-navy"
+              }`}
           >
             Home
           </Link>
@@ -120,17 +118,16 @@ export function Navbar() {
               aria-expanded={divisionsOpen}
               aria-haspopup="true"
               onClick={() => setDivisionsOpen((prev) => !prev)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${pathname.startsWith("/services") ||
                 pathname.startsWith("/divisions")
-                  ? "bg-surface-tint text-brand-navy"
-                  : "text-brand-navy/80 hover:bg-surface-subtle hover:text-brand-navy"
-              }`}
-            >
-              Six Divisions
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${
-                  divisionsOpen ? "rotate-180" : ""
+                ? "bg-surface-tint text-brand-navy"
+                : "text-brand-navy/80 hover:bg-surface-subtle hover:text-brand-navy"
                 }`}
+            >
+              Services
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-200 ${divisionsOpen ? "rotate-180" : ""
+                  }`}
                 aria-hidden="true"
               />
             </button>
@@ -140,10 +137,10 @@ export function Navbar() {
                 <div className="rounded-2xl border border-border-subtle bg-white p-2.5 shadow-xl">
                   <div className="mb-1.5 flex items-center justify-between px-3 py-1.5">
                     <span className="text-xs font-semibold uppercase tracking-wider text-brand-sky-deep">
-                      Six Divisions of Excellence
+                      Six Core Services
                     </span>
                     <Link
-                      href="/divisions"
+                      href="/services"
                       className="text-xs font-semibold text-brand-navy underline-offset-4 hover:underline"
                     >
                       View all →
@@ -155,7 +152,7 @@ export function Navbar() {
                       return (
                         <Link
                           key={division.slug}
-                          href={`/divisions/${division.slug}`}
+                          href={`/services/${division.slug}`}
                           className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-surface-subtle"
                         >
                           <span
@@ -185,22 +182,20 @@ export function Navbar() {
 
           <Link
             href="/about"
-            className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-              pathname === "/about"
-                ? "bg-surface-tint text-brand-navy"
-                : "text-brand-navy/80 hover:bg-surface-subtle hover:text-brand-navy"
-            }`}
+            className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${pathname === "/about"
+              ? "bg-surface-tint text-brand-navy"
+              : "text-brand-navy/80 hover:bg-surface-subtle hover:text-brand-navy"
+              }`}
           >
             About Us
           </Link>
 
           <Link
             href="/contact"
-            className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-              pathname === "/contact"
-                ? "bg-surface-tint text-brand-navy"
-                : "text-brand-navy/80 hover:bg-surface-subtle hover:text-brand-navy"
-            }`}
+            className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${pathname === "/contact"
+              ? "bg-surface-tint text-brand-navy"
+              : "text-brand-navy/80 hover:bg-surface-subtle hover:text-brand-navy"
+              }`}
           >
             Contact
           </Link>
@@ -242,16 +237,16 @@ export function Navbar() {
               Home
             </Link>
             <Link
-              href="/divisions"
+              href="/services"
               className="block rounded-xl px-3.5 py-2.5 text-base font-semibold text-brand-navy hover:bg-surface-subtle"
             >
-              All Six Divisions
+              All Services
             </Link>
             <div className="ml-3 space-y-1 border-l-2 border-brand-ice pl-3">
               {DIVISIONS.map((division) => (
                 <Link
                   key={division.slug}
-                  href={`/divisions/${division.slug}`}
+                  href={`/services/${division.slug}`}
                   className="block rounded-lg px-2.5 py-2 text-sm font-medium text-text-muted hover:bg-surface-subtle hover:text-brand-navy"
                 >
                   {division.number}. {division.shortTitle}

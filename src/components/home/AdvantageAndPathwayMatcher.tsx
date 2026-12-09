@@ -193,14 +193,14 @@ export function AdvantageAndPathwayMatcher() {
                   return (
                     <Link
                       key={div.slug}
-                      href={`/divisions/${div.slug}`}
+                      href={`/services/${div.slug}`}
                       className={`group flex items-center justify-between gap-3 rounded-xl border border-border-subtle p-3.5 transition-all ${divTheme.cardTint} ${divTheme.borderHover}`}
                     >
                       <div>
                         <span
                           className={`font-heading text-xs font-bold ${divTheme.accentText}`}
                         >
-                          DIVISION {div.number}
+                          SERVICE {div.number}
                         </span>
                         <p className="font-heading text-sm font-bold text-brand-navy">
                           {div.title}
@@ -220,7 +220,7 @@ export function AdvantageAndPathwayMatcher() {
                   Available in-centre (Dubai) & live online
                 </span>
                 <Link
-                  href={`/contact?division=${recommendedDivisions[0]?.slug ?? ""}`}
+                  href={`/contact?service=${recommendedDivisions[0]?.slug ?? ""}`}
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-gradient-to-r from-[#20354E] via-[#0C66A8] to-[#6366F1] px-5 py-2 text-xs font-semibold text-white shadow-sm transition-transform hover:scale-105"
                 >
                   Book Free Advisory Call
